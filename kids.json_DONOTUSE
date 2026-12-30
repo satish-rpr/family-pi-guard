@@ -1,0 +1,48 @@
+{
+  "limits": {
+    "niharika": {
+      "dailyMinutes": 120,
+      "quietEnd": "08:00",
+      "quietStart": "21:00"
+    },
+    "nitin": {
+      "dailyMinutes": 120,
+      "quietEnd": "08:00",
+      "quietStart": "21:00"
+    }
+  },
+  "profiles": [
+    {
+      "color": "#ec4899",
+      "id": "niharika",
+      "identifiers": [
+        "192.168.0.11",
+        "192.168.50.11",
+        "Nini2024",
+        "niharika"
+      ],
+      "name": "Niharika",
+      "note": "SpyKids SSID device. Both subnets included: 192.168.0.11 as reported, 192.168.50.11 from the AdGuard persistent client named 'niharika'. Exact IP match wins."
+    },
+    {
+      "color": "#3b82f6",
+      "id": "nitin",
+      "identifiers": [
+        "192.168.0.22",
+        "192.168.50.22",
+        "nitin"
+      ],
+      "name": "Nitin",
+      "note": "Shared laptop SatNa2009 while on SpyKids. Both subnets included: 192.168.0.22 as reported, 192.168.50.22 from the AdGuard persistent client named 'nitin'. Exact IP match wins over hostname. If parent sessions on the other SSID ever show up here, move that SSID's IP to 'shared-laptop' instead."
+    },
+    {
+      "color": "#64748b",
+      "id": "shared-laptop",
+      "identifiers": [
+        "SatNa2009"
+      ],
+      "name": "Shared laptop",
+      "note": "Same physical laptop as Nitin's (hostname SatNa2009), used by a parent on a different SSID with a different IP. The hostname matches here ONLY when the IP is not one of Nitin's above, so parent sessions on the other SSID are never attributed to Nitin. If that other SSID does not use AdGuard DNS (192.168.0.221), its queries never reach this dashboard at all."
+    }
+  ]
+}
