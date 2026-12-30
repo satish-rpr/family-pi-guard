@@ -1,0 +1,37 @@
+{
+  "profiles": [
+    {
+      "id": "kid-one",
+      "name": "Kid One",
+      "color": "#ec4899",
+      "identifiers": ["192.168.0.11", "192.168.50.11", "KidOneTablet", "kid-one"],
+      "note": "Family Pi Guard SSID device. Both subnets included: 192.168.0.11 as reported, 192.168.50.11 from the AdGuard persistent client named 'kid-one'. Exact IP match wins."
+    },
+    {
+      "id": "kid-two",
+      "name": "Kid Two",
+      "color": "#3b82f6",
+      "identifiers": ["192.168.0.22", "192.168.50.22", "kid-two"],
+      "note": "Shared laptop SharedLaptop while on Family Pi Guard. Both subnets included: 192.168.0.22 as reported, 192.168.50.22 from the AdGuard persistent client named 'kid-two'. Exact IP match wins over hostname. If parent sessions on the other SSID ever show up here, move that SSID's IP to 'shared-laptop' instead."
+    },
+    {
+      "id": "shared-laptop",
+      "name": "Shared laptop",
+      "color": "#64748b",
+      "identifiers": ["SharedLaptop"],
+      "note": "Same physical laptop as Kid Two's (hostname SharedLaptop), used by a parent on a different SSID with a different IP. The hostname matches here ONLY when the IP is not 192.168.0.22, so parent sessions on the other SSID are never attributed to Kid Two. If that other SSID does not use AdGuard DNS (192.168.0.221), its queries never reach this dashboard at all."
+    }
+  ],
+  "limits": {
+    "kid-one": {
+      "dailyMinutes": 60,
+      "quietStart": "21:00",
+      "quietEnd": "07:00"
+    },
+    "kid-two": {
+      "dailyMinutes": 60,
+      "quietStart": "21:00",
+      "quietEnd": "07:00"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet closed</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #0b1026 0%, #1b2749 60%, #24365e 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    color: #e8eefc; text-align: center; padding: 24px;
+  }
+  .card { max-width: 520px; }
+  h1 { font-size: 34px; margin: 18px 0 8px; }
+  .sub { font-size: 19px; color: #aebfe3; margin-bottom: 14px; }
+  .note { font-size: 14px; color: #7e92bd; line-height: 1.6; }
+  svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg width="320" height="220" viewBox="0 0 320 220" role="img" aria-label="A sleepy owl resting on a branch under the moon">
+      <!-- stars -->
+      <circle cx="42" cy="38" r="3" fill="#ffd97a"/>
+      <circle cx="86" cy="20" r="2.2" fill="#bfd4ff"/>
+      <circle cx="268" cy="30" r="2.6" fill="#ffd97a"/>
+      <circle cx="298" cy="66" r="2" fill="#bfd4ff"/>
+      <circle cx="24" cy="92" r="2.2" fill="#bfd4ff"/>
+      <!-- moon -->
+      <path d="M286 18 a34 34 0 1 0 20 58 a27 27 0 1 1 -20 -58 z" fill="#ffdf8e"/>
+      <!-- branch -->
+      <path d="M30 178 Q160 158 292 180" stroke="#6b4a2f" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M66 172 Q96 150 122 160" stroke="#6b4a2f" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="70" cy="168" rx="16" ry="7" fill="#3f9e63" transform="rotate(-24 70 168)"/>
+      <ellipse cx="252" cy="172" rx="15" ry="6.5" fill="#3f9e63" transform="rotate(20 252 172)"/>
+      <!-- owl body -->
+      <ellipse cx="160" cy="118" rx="58" ry="62" fill="#8a6a4a"/>
+      <ellipse cx="160" cy="134" rx="38" ry="42" fill="#d9c3a3"/>
+      <!-- ear tufts -->
+      <path d="M116 66 L104 38 L134 54 Z" fill="#8a6a4a"/>
+      <path d="M204 66 L216 38 L186 54 Z" fill="#8a6a4a"/>
+      <!-- closed sleepy eyes -->
+      <path d="M126 104 Q140 114 154 104" stroke="#3a2a1c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M166 104 Q180 114 194 104" stroke="#3a2a1c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- beak -->
+      <path d="M152 116 L168 116 L160 128 Z" fill="#f2a541"/>
+      <!-- wings -->
+      <ellipse cx="104" cy="132" rx="20" ry="34" fill="#755836" transform="rotate(14 104 132)"/>
+      <ellipse cx="216" cy="132" rx="20" ry="34" fill="#755836" transform="rotate(-14 216 132)"/>
+      <!-- feet on branch -->
+      <path d="M142 176 v10 M178 176 v10" stroke="#f2a541" stroke-width="6" stroke-linecap="round"/>
+      <!-- Zzz -->
+      <text x="216" y="86" font-family="Verdana, sans-serif" font-size="26" font-weight="bold" fill="#bfd4ff">Z</text>
+      <text x="238" y="62" font-family="Verdana, sans-serif" font-size="19" font-weight="bold" fill="#bfd4ff">z</text>
+      <text x="256" y="44" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#bfd4ff">z</text>
+    </svg>
+    <h1>Internet closed. That's it for today.</h1>
+    <p class="sub">Time to rest &mdash; see you in the morning!</p>
+    <p class="note">If you think this is a mistake, ask a parent to extend your time.<br>Family Pi Guard &middot; Pi</p>
+  </div>
+</body>
+</html>

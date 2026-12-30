@@ -1,0 +1,577 @@
+<div class="min-h-screen bg-slate-950 text-slate-100">
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="border-b border-slate-800 bg-slate-900 text-white shadow-lg">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 shadow-inner">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight tracking-tight sm:text-xl">Family Pi Guard</h1>
+          <p class="flex flex-wrap items-center gap-x-2 text-xs text-slate-300 sm:text-sm">
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 font-semibold text-emerald-300">
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" d="M8.5 16.5a5 5 0 017 0M5 13a9 9 0 0114 0M2.5 9.5a13 13 0 0119 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+              SSID &ldquo;{{ health()?.ssid || data()?.ssid || 'Family Pi Guard' }}&rdquo;
+            </span>
+            <span>AdGuard Home &middot; Kid One &amp; Kid Two</span>
+          </p>
+        </div>
+      </div>
+
+      @if (authenticated()) {
+        <div class="flex flex-wrap items-center gap-3">
+          @if (isDemo()) {
+            <span class="rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-300 ring-1 ring-amber-400/40">Demo data</span>
+          } @else {
+            <span class="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-300 ring-1 ring-emerald-400/40">
+              <span class="live-dot h-2 w-2 rounded-full bg-emerald-400"></span> Live
+            </span>
+          }
+          <div class="hidden text-right text-xs leading-tight text-slate-400 sm:block">
+            <div>Auto-refresh 10s</div>
+            <div>{{ lastUpdated() ? 'Updated ' + timeAgo(lastUpdated()?.toISOString()) : '' }}</div>
+          </div>
+          <a [href]="overviewUrl" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-300 ring-1 ring-emerald-400/40 transition hover:bg-emerald-400/25" title="Open the Live tab in Pi Overview">
+            Live &#8599;
+          </a>
+          <button (click)="openAdd()"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-white shadow transition hover:bg-emerald-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Add kid
+          </button>
+          <button (click)="load()" [disabled]="loading()"
+            class="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-900 shadow transition hover:bg-white disabled:cursor-wait disabled:opacity-60">
+            <svg class="h-4 w-4" [class.animate-spin]="loading()" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+            </svg>
+            Refresh
+          </button>
+          <span class="hidden items-center gap-2 text-xs text-slate-400 md:inline-flex">
+            {{ authUser() }}
+          </span>
+          <button (click)="logout()"
+            class="rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-slate-300 ring-1 ring-slate-700 transition hover:bg-slate-800">
+            Sign out
+          </button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    @if (!authChecked()) {
+      <p class="py-16 text-center text-sm text-slate-400">Checking session&hellip;</p>
+    } @else if (!authenticated()) {
+
+      <!-- ======================= LOGIN ======================= -->
+      <section class="mx-auto mt-8 w-full max-w-md rounded-2xl bg-slate-900 p-6 shadow-2xl ring-1 ring-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500">
+            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold text-slate-50">Sign in to Family Pi Guard</h2>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Use your <span class="font-semibold text-slate-200">AdGuard Home admin username and password</span>
+          (the same login as <span class="font-mono text-slate-300">http://192.168.0.221/</span>). The backend on
+          this Pi verifies it with AdGuard and never stores your password. Sessions last 12 hours.
+        </p>
+        <form class="mt-4 space-y-4" (submit)="$event.preventDefault(); loginSubmit()">
+          <label class="block text-sm font-semibold text-slate-200">
+            Username
+            <input type="text" autocomplete="username" [value]="loginUser()" (input)="loginUser.set($any($event.target).value)"
+              class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-normal text-slate-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20">
+          </label>
+          <label class="block text-sm font-semibold text-slate-200">
+            Password
+            <input type="password" autocomplete="current-password" [value]="loginPass()" (input)="loginPass.set($any($event.target).value)"
+              class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-normal text-slate-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20">
+          </label>
+          @if (authError()) {
+            <p class="rounded-lg bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ authError() }}</p>
+          }
+          <button type="submit" [disabled]="authBusy()"
+            class="w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white shadow transition hover:bg-emerald-400 disabled:opacity-50">
+            {{ authBusy() ? 'Signing in…' : 'Sign in' }}
+          </button>
+        </form>
+      </section>
+
+    } @else if (loading() && !data()) {
+      <!-- Skeleton -->
+      <div class="space-y-4" aria-label="Loading">
+        <div class="h-32 animate-pulse rounded-2xl bg-slate-900 shadow"></div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="h-40 animate-pulse rounded-2xl bg-slate-900 shadow"></div>
+          <div class="h-40 animate-pulse rounded-2xl bg-slate-900 shadow"></div>
+        </div>
+        <div class="h-48 animate-pulse rounded-2xl bg-slate-900 shadow"></div>
+      </div>
+    } @else if (data()) {
+
+    @if (isDemo()) {
+      <div class="fade-up rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+        <span class="font-bold">Demo mode:</span>
+        the Rust backend could not read live AdGuard data (no server credentials set, or AdGuard unreachable),
+        so it is showing clearly-labelled sample data. Put the real
+        <code class="rounded bg-amber-400/20 px-1 font-semibold">ADGUARD_USERNAME</code> /
+        <code class="rounded bg-amber-400/20 px-1 font-semibold">ADGUARD_PASSWORD</code> in the server's
+        <code class="rounded bg-amber-400/20 px-1 font-semibold">.env</code> and restart it &mdash; no code change needed.
+        (In demo mode any login username/password is accepted.)
+      </div>
+    }
+
+    @if (error()) {
+      <div class="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <span class="font-bold">Backend unreachable:</span> {{ error() }}
+      </div>
+    }
+
+    @if (notice()) {
+      <div class="fade-up rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        {{ notice() }}
+      </div>
+    }
+
+    <!-- Live/recent sessions now live in Pi Overview -->
+    <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 px-4 py-3 ring-1 ring-slate-800">
+      <p class="text-sm text-slate-300">
+        <span class="font-bold text-slate-50">Live &amp; recent sessions moved.</span>
+        Active devices and history now live in Pi Overview &rarr; <span class="font-semibold text-emerald-300">Live</span> tab.
+      </p>
+      <a [href]="overviewUrl" target="_blank" rel="noopener"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-white shadow transition hover:bg-emerald-400">
+        Open Live &#8599;
+      </a>
+    </section>
+
+    <!-- ======================= KID PROFILE CARDS ======================= -->
+    <section class="flex flex-wrap justify-center gap-4" aria-label="Kid profiles">
+      @for (p of visibleSummary(); track p.profileId) {
+        <article class="fade-up expandable w-full rounded-2xl bg-slate-900 p-5 shadow-sm ring-1 ring-slate-800 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.3333%-0.6667rem)]">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-12 w-12 items-center justify-center rounded-full text-base font-bold text-white shadow"
+                   [style.background]="p.color">{{ initials(p.name) }}</div>
+              <div>
+                <h2 class="text-lg font-bold leading-tight text-slate-50">{{ p.name }}</h2>
+                <p class="text-xs text-slate-400">
+                  @if (p.activeNow) { Online now }
+                  @else if (p.lastSeenAt) { Last seen {{ timeAgo(p.lastSeenAt) }} &middot; {{ dayTime(p.lastSeenAt) }} }
+                  @else { No activity in this window }
+                </p>
+              </div>
+            </div>
+            @if (p.activeNow) {
+              <a [href]="overviewUrl" target="_blank" rel="noopener" title="View in Pi Overview Live tab"
+                class="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-400/25">
+                <span class="live-dot h-2 w-2 rounded-full bg-emerald-400"></span> Active now &#8599;
+              </a>
+            } @else {
+              <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-400 ring-1 ring-slate-700">Idle</span>
+            }
+          </div>
+
+          <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl bg-slate-800/80 py-3">
+              <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Queries</dt>
+              <dd class="text-lg font-bold text-slate-50">{{ p.totalQueries }}</dd>
+            </div>
+            <div class="rounded-xl bg-slate-800/80 py-3">
+              <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Blocked</dt>
+              <dd class="text-lg font-bold" [class.text-rose-400]="p.totalBlocked > 0" [class.text-slate-50]="p.totalBlocked === 0">{{ p.totalBlocked }}</dd>
+            </div>
+            <div class="rounded-xl bg-slate-800/80 py-3">
+              <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Sessions</dt>
+              <dd class="text-lg font-bold text-slate-50">{{ p.sessionCount }}
+                <span class="text-xs font-semibold text-slate-500">({{ p.activeSessionCount }} active &middot; {{ p.recentSessionCount }} recent)</span>
+              </dd>
+            </div>
+          </dl>
+
+          @if (p.topDomains.length) {
+            <p class="mt-3 truncate text-sm text-slate-400">
+              Top domain:
+              <span class="font-semibold text-slate-100">{{ p.topDomains[0].domain }}</span>
+              <span class="text-slate-500">({{ p.topDomains[0].count }} queries)</span>
+            </p>
+          }
+
+          <!-- ===== Time limit ===== -->
+          @if (limitFor(p.profileId); as s) {
+            <div class="mt-4 rounded-xl bg-slate-800/60 p-3 ring-1 ring-slate-700/60">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Time limit</p>
+                @if (s.autoBlocked) {
+                  <span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300 ring-1 ring-rose-400/40">
+                    {{ s.blockReason === 'quiet' ? 'Blocked · quiet hours' : 'Blocked · daily limit' }}
+                  </span>
+                } @else if (s.manualBlocked) {
+                  <span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300 ring-1 ring-rose-400/40">
+                    Kicked off (manual)
+                  </span>
+                } @else if (s.overrideUntil) {
+                  @let ov = s.overrideUntil;
+                  <span class="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                    Allowed until {{ clock(ov) }}
+                  </span>
+                }
+              </div>
+
+              @if (s.dailyLimitMinutes) {
+                <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-700">
+                  <div class="h-full rounded-full transition-all duration-500"
+                    [class.bg-rose-500]="usedPercent(p.profileId) >= 100"
+                    [class.bg-amber-400]="usedPercent(p.profileId) >= 80 && usedPercent(p.profileId) < 100"
+                    [class.bg-emerald-400]="usedPercent(p.profileId) < 80"
+                    [style.width.%]="usedPercent(p.profileId)"></div>
+                </div>
+                <p class="mt-1.5 text-xs text-slate-400">
+                  Used today <span class="font-bold text-slate-100">{{ duration(s.usedSecondsToday) }}</span>
+                  of {{ s.dailyLimitMinutes }} min &middot;
+                  <span [class.font-bold]="s.remainingSeconds === 0" [class.text-rose-300]="s.remainingSeconds === 0">{{ s.remainingSeconds !== null ? duration(s.remainingSeconds) + ' left' : '' }}</span>
+                </p>
+              } @else {
+                <p class="mt-1.5 text-xs text-slate-500">No daily limit set.</p>
+              }
+
+              @if (s.quietStart) {
+                <p class="mt-1 text-xs text-slate-400">
+                  Quiet hours {{ s.quietStart }}&ndash;{{ s.quietEnd }}
+                  @if (s.quietActiveNow) { <span class="font-bold text-indigo-300">(active now)</span> }
+                </p>
+              }
+
+              <div class="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg bg-slate-900/70 px-2.5 py-2 ring-1 ring-slate-700/70">
+                  <span class="text-xs font-semibold text-slate-300">Extend time:</span>
+                  <input type="number" min="1" max="1440" [value]="extendFor(p.profileId)"
+                    (input)="updateExtend(p.profileId, $any($event.target).value)" aria-label="Extend minutes"
+                    class="w-20 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-sm text-slate-100 outline-none focus:border-emerald-400">
+                  <span class="text-xs text-slate-400">min</span>
+                  <button (click)="extendLimits(p)" [disabled]="actionBusy() === 'limit:' + p.profileId"
+                    class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-emerald-500 disabled:opacity-50">
+                    {{ actionBusy() === 'limit:' + p.profileId ? 'Extending…' : 'Extend' }}
+                  </button>
+                </div>
+
+              <div class="mt-2.5 flex flex-wrap items-end gap-2">
+                <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Daily min
+                  <input type="number" min="0" max="1440" [value]="draftFor(p.profileId).minutes"
+                    (input)="updateDraft(p.profileId, 'minutes', $any($event.target).value)" placeholder="Off"
+                    class="mt-1 w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm normal-case tracking-normal text-slate-100 outline-none focus:border-emerald-400">
+                </label>
+                <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Quiet from
+                  <input type="time" [value]="draftFor(p.profileId).start"
+                    (input)="updateDraft(p.profileId, 'start', $any($event.target).value)"
+                    class="mt-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm normal-case tracking-normal text-slate-100 outline-none focus:border-emerald-400">
+                </label>
+                <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Quiet to
+                  <input type="time" [value]="draftFor(p.profileId).end"
+                    (input)="updateDraft(p.profileId, 'end', $any($event.target).value)"
+                    class="mt-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm normal-case tracking-normal text-slate-100 outline-none focus:border-emerald-400">
+                </label>
+                <button (click)="saveLimits(p)" [disabled]="actionBusy() === 'limit:' + p.profileId"
+                  class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow transition hover:bg-emerald-500 disabled:opacity-50">
+                  {{ actionBusy() === 'limit:' + p.profileId ? 'Saving…' : 'Save limit' }}
+                </button>
+              </div>
+              @if (limitError()?.id === p.profileId) {
+                <p class="mt-2 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ limitError()?.msg }}</p>
+              }
+              <p class="mt-1.5 text-[11px] text-slate-500">Empty = off. Extend time grants custom minutes. Daily counter resets at midnight.</p>
+            </div>
+          }
+
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
+            @if (isBlocked(p.profileId)) {
+              <span class="rounded-full bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-300 ring-1 ring-rose-400/40">Blocked in AdGuard</span>
+              <button (click)="askKick(p)" [disabled]="actionBusy() === p.profileId"
+                class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 disabled:opacity-50">Allow back</button>
+            } @else {
+              <button (click)="askKick(p)" [disabled]="actionBusy() === p.profileId"
+                class="rounded-lg bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 ring-1 ring-rose-400/40 transition hover:bg-rose-500/20 disabled:opacity-50">Kick off internet</button>
+            }
+            <button (click)="openStats(p)"
+              class="ml-auto rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700">Stats</button>
+            <button (click)="askRemove(p)" [disabled]="actionBusy() === p.profileId"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-slate-100 disabled:opacity-50">Remove account</button>
+          </div>
+        </article>
+      }
+    </section>
+
+    <footer class="pb-2 pt-1 text-center text-xs text-slate-500">
+      Live &amp; recent sessions: Pi Overview &rarr; Live tab &middot;
+      Backend: Rust/Axum v{{ health()?.version || '1.0.0' }} &middot;
+      SSID &ldquo;{{ health()?.ssid || data()?.ssid }}&rdquo;
+    </footer>
+    }
+  </main>
+
+  <!-- ======================= PER-KID STATS SHEET ======================= -->
+  @if (statsProfile(); as sp) {
+    <div class="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-sm" (click)="closeStats()">
+      <div class="fade-up h-full w-full max-w-3xl overflow-y-auto bg-slate-950 p-5 shadow-2xl ring-1 ring-slate-800 sm:p-6" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="'Statistics for ' + sp.name">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full text-base font-bold text-white" [style.background]="sp.color">{{ initials(sp.name) }}</div>
+            <div>
+              <h3 class="text-xl font-bold text-slate-50">{{ sp.name }} &mdash; statistics</h3>
+              <p class="text-xs text-slate-400">Every website visit from this account's devices, including blocked ones (AdGuard query log, up to 90-day retention).</p>
+            </div>
+          </div>
+          <button (click)="closeStats()" aria-label="Close statistics"
+            class="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700">&#10005;</button>
+        </div>
+
+        <div class="mt-4 inline-flex rounded-lg bg-slate-800 p-1" role="group" aria-label="Statistics range">
+          @for (h of [{v:24,l:'Last 24 hours'},{v:168,l:'7 days'},{v:720,l:'30 days'},{v:2160,l:'90 days'}]; track h.v) {
+            <button (click)="setStatsHours(h.v)"
+              class="rounded-md px-3 py-1.5 text-sm font-semibold transition"
+              [ngClass]="{'bg-emerald-500 text-white shadow': statsHours() === h.v, 'text-slate-300 hover:bg-slate-700': statsHours() !== h.v}">{{ h.l }}</button>
+          }
+        </div>
+
+        @if (statsLoading()) {
+          <div class="flex flex-col items-center justify-center py-14 text-center" role="status" aria-label="Loading statistics">
+            <div class="relative flex h-28 w-28 items-center justify-center">
+              <span class="animate-ping-slow absolute inset-0 rounded-full border-2 border-emerald-400/40"></span>
+              <span class="animate-ping-slower absolute inset-0 rounded-full border border-emerald-300/25"></span>
+              <span class="absolute inset-0 animate-[spin_2.4s_linear_infinite] rounded-full" style="background: conic-gradient(from 0deg, transparent 0deg, transparent 250deg, rgba(52,211,153,0.35) 320deg, transparent 360deg);"></span>
+              <span class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 ring-1 ring-emerald-400/40">
+                <svg class="h-8 w-8 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+              </span>
+            </div>
+            <p class="mt-5 text-base font-bold text-slate-100">Scanning every visit for {{ sp.name }}<span class="dot-bounce inline-block">.</span><span class="dot-bounce inline-block" style="animation-delay:0.15s">.</span><span class="dot-bounce inline-block" style="animation-delay:0.3s">.</span></p>
+            <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">Paging through the AdGuard query log (including blocked requests) &mdash; larger ranges like 90 days can take a few seconds.</p>
+            <div class="mt-4 h-1.5 w-56 overflow-hidden rounded-full bg-slate-800">
+              <div class="animate-scanbar h-full w-1/4 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-300 to-indigo-400"></div>
+            </div>
+          </div>
+        } @else if (statsError()) {
+          <p class="mt-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ statsError() }}</p>
+        } @else if (statsData(); as d) {
+          <div class="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-3 lg:grid-cols-6">
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Queries</p><p class="mt-1 text-lg font-bold text-slate-50">{{ d.totalQueries }}</p></div>
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Blocked</p><p class="mt-1 text-lg font-bold" [class.text-rose-400]="d.blockedQueries > 0" [class.text-slate-50]="d.blockedQueries === 0">{{ d.blockedQueries }}<span class="text-xs font-semibold text-slate-500"> ({{ d.blockedPercent }}%)</span></p></div>
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Allowed</p><p class="mt-1 text-lg font-bold text-slate-50">{{ d.allowedQueries }}</p></div>
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Unique domains</p><p class="mt-1 text-lg font-bold text-slate-50">{{ d.uniqueDomains }}</p></div>
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Sessions</p><p class="mt-1 text-lg font-bold text-slate-50">{{ d.sessionCount }}</p></div>
+            <div class="rounded-xl bg-slate-900 p-3 ring-1 ring-slate-800"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Active time</p><p class="mt-1 text-lg font-bold text-slate-50">{{ duration(d.totalActiveSecs) }}</p></div>
+          </div>
+
+          <p class="mt-2 text-xs text-slate-500">
+            Scanned {{ d.entriesScanned }} queries in range &middot; oldest {{ d.oldestEntry ? dayTime(d.oldestEntry) : '—' }}
+            @if (d.truncated) { <span class="font-semibold text-amber-300">&middot; truncated at scan cap &mdash; older entries in this window may be missing; narrow the range</span> }
+          </p>
+
+          <div class="mt-4 rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-100">Activity</h4>
+              <span class="flex items-center gap-3 text-xs text-slate-400">
+                <span><span class="mr-1 inline-block h-2 w-2 rounded-sm bg-emerald-400"></span>Allowed</span>
+                <span><span class="mr-1 inline-block h-2 w-2 rounded-sm bg-rose-400"></span>Blocked</span>
+              </span>
+            </div>
+            <div class="mt-3 flex h-28 items-end gap-[2px]">
+              @for (pt of d.series; track pt.label) {
+                <div class="flex h-full min-w-0 flex-1 flex-col justify-end" [title]="pt.label + ' · ' + pt.queries + ' queries · ' + pt.blocked + ' blocked'">
+                  <div class="w-full bg-rose-400" [style.height.%]="pt.queries ? (pt.blocked / seriesMax() * 100) : 0"></div>
+                  <div class="w-full bg-emerald-400" [style.height.%]="pt.queries ? ((pt.queries - pt.blocked) / seriesMax() * 100) : 0"></div>
+                </div>
+              }
+            </div>
+            <div class="mt-1.5 flex justify-between text-[10px] text-slate-500">
+              <span>{{ d.series[0]?.label }}</span><span>{{ d.series[d.series.length - 1]?.label }}</span>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+              <h4 class="text-sm font-bold text-slate-100">Top domains</h4>
+              <div class="mt-2 max-h-80 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead><tr class="text-left text-[11px] uppercase tracking-wide text-slate-500"><th class="py-1.5">Domain</th><th class="py-1.5 text-right">Queries</th><th class="py-1.5 text-right">Blocked</th></tr></thead>
+                  <tbody>
+                    @for (dm of d.topDomains; track dm.domain) {
+                      <tr class="border-t border-slate-800"><td class="truncate py-1.5 font-mono text-xs text-slate-200" [title]="dm.domain">{{ dm.domain }}</td><td class="py-1.5 text-right font-semibold text-slate-100">{{ dm.queries }}</td><td class="py-1.5 text-right" [class.text-rose-400]="dm.blocked > 0" [class.text-slate-500]="dm.blocked === 0">{{ dm.blocked }}</td></tr>
+                    } @empty {
+                      <tr><td colspan="3" class="py-3 text-slate-500">No data in this window</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+              <h4 class="text-sm font-bold text-slate-100">Top blocked domains</h4>
+              <div class="mt-2 max-h-80 overflow-y-auto">
+                <table class="w-full text-sm">
+                  <thead><tr class="text-left text-[11px] uppercase tracking-wide text-slate-500"><th class="py-1.5">Domain</th><th class="py-1.5 text-right">Blocked</th><th class="py-1.5 text-right">Queries</th></tr></thead>
+                  <tbody>
+                    @for (dm of d.topBlockedDomains; track dm.domain) {
+                      <tr class="border-t border-slate-800"><td class="truncate py-1.5 font-mono text-xs text-slate-200" [title]="dm.domain">{{ dm.domain }}</td><td class="py-1.5 text-right font-semibold text-rose-300">{{ dm.blocked }}</td><td class="py-1.5 text-right text-slate-400">{{ dm.queries }}</td></tr>
+                    } @empty {
+                      <tr><td colspan="3" class="py-3 text-slate-500">Nothing blocked in this window</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+              <h4 class="text-sm font-bold text-slate-100">By status</h4>
+              <div class="mt-2 space-y-1.5">
+                @for (r of d.byReason; track r.reason) {
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="w-44 truncate font-mono text-slate-300" [title]="r.reason">{{ r.reason }}</span>
+                    <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><span class="block h-full rounded-full bg-indigo-400" [style.width.%]="(r.count / (d.byReason[0]?.count || 1)) * 100"></span></span>
+                    <span class="w-14 text-right font-semibold text-slate-200">{{ r.count }}</span>
+                  </div>
+                } @empty {
+                  <p class="text-sm text-slate-500">No data in this window</p>
+                }
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+              <h4 class="text-sm font-bold text-slate-100">By device</h4>
+              <div class="mt-2 space-y-1.5">
+                @for (c of d.byClient; track c.clientIp) {
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="flex-1 truncate">
+                      <span class="font-mono text-slate-200">{{ c.clientIp }}</span>
+                      @if (c.clientName) { <span class="text-slate-400"> &middot; {{ c.clientName }}</span> }
+                    </span>
+                    <span class="text-slate-300">{{ c.queries }} q</span>
+                    @if (c.blocked) { <span class="font-semibold text-rose-400">{{ c.blocked }} blocked</span> }
+                  </div>
+                } @empty {
+                  <p class="text-sm text-slate-500">No devices in this window</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+            <h4 class="text-sm font-bold text-slate-100">Recent visits <span class="text-xs font-medium text-slate-500">(latest 100)</span></h4>
+            <div class="mt-2 max-h-96 overflow-y-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-[11px] uppercase tracking-wide text-slate-500"><th class="py-1.5">Time</th><th class="py-1.5">Domain</th><th class="py-1.5">Status</th><th class="py-1.5">Client</th></tr></thead>
+                <tbody>
+                  @for (v of d.recentVisits; track v.time + v.domain + v.clientIp) {
+                    <tr class="border-t border-slate-800 align-top">
+                      <td class="whitespace-nowrap py-1.5 text-xs text-slate-400">{{ dayTime(v.time) }}</td>
+                      <td class="max-w-64 truncate py-1.5 font-mono text-xs text-slate-200" [title]="v.domain">{{ v.domain }}</td>
+                      <td class="py-1.5">
+                        @if (v.blocked) {
+                          <span class="rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-bold text-rose-300 ring-1 ring-rose-400/30">Blocked</span>
+                          @if (v.reason) { <span class="mt-0.5 block font-mono text-[10px] text-slate-500">{{ v.reason }}</span> }
+                        } @else {
+                          <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300 ring-1 ring-slate-700">Allowed</span>
+                        }
+                      </td>
+                      <td class="py-1.5 text-xs text-slate-400">@if (v.clientName) { {{ v.clientName }} &middot; }<span class="font-mono">{{ v.clientIp }}</span></td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="4" class="py-3 text-slate-500">No visits in this window</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ======================= ADD / CONFIRM MODAL ======================= -->
+  @if (modal() !== 'none') {
+    <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-4 backdrop-blur-sm sm:items-center" (click)="closeModal()">
+      <div class="fade-up w-full max-w-md rounded-2xl bg-slate-900 p-6 shadow-2xl ring-1 ring-slate-700" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        @let pend = pending();
+        @if (modal() === 'add') {
+          <h3 class="text-lg font-bold text-slate-50">Add kid account</h3>
+          <p class="mt-1 text-sm text-slate-400">Devices matching these identifiers will show under this kid's name in Pi Overview's Live tab.</p>
+          <div class="mt-4 space-y-4">
+            <label class="block text-sm font-semibold text-slate-200">
+              Kid name
+              <input [value]="formName()" (input)="formName.set($any($event.target).value)" placeholder="e.g. Aarav"
+                class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-normal text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20">
+            </label>
+            <label class="block text-sm font-semibold text-slate-200">
+              Device IP / MAC / hostname <span class="font-normal text-slate-500">(comma separated)</span>
+              <input [value]="formIds()" (input)="formIds.set($any($event.target).value)" placeholder="192.168.50.33, AaravTab"
+                class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 font-mono text-sm font-normal text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20">
+              <span class="mt-1 block text-xs font-normal text-slate-500">Family Pi Guard IPs look like 192.168.50.x. Hostname or AdGuard client name also works.</span>
+            </label>
+            <div>
+              <p class="text-sm font-semibold text-slate-200">Colour</p>
+              <div class="mt-2 flex gap-2">
+                @for (c of palette; track c) {
+                  <button type="button" (click)="formColor.set(c)" [style.background]="c" [attr.aria-label]="'Colour ' + c"
+                    class="h-8 w-8 rounded-full transition hover:scale-110"
+                    [ngClass]="{'ring-4 ring-slate-100 ring-offset-2 ring-offset-slate-900': formColor() === c, 'ring-1 ring-slate-600': formColor() !== c}"></button>
+                }
+              </div>
+            </div>
+          </div>
+          @if (formError()) {
+            <p class="mt-4 rounded-lg bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ formError() }}</p>
+          }
+          <div class="mt-5 flex justify-end gap-2">
+            <button (click)="closeModal()" [disabled]="actionBusy() === 'new'"
+              class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50">Cancel</button>
+            <button (click)="submitAdd()" [disabled]="actionBusy() === 'new'"
+              class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow transition hover:bg-emerald-500 disabled:opacity-50">
+              {{ actionBusy() === 'new' ? 'Adding…' : 'Add account' }}
+            </button>
+          </div>
+        } @else if (pend) {
+          <h3 class="text-lg font-bold text-slate-50">
+            {{ pend.kind === 'kick' ? 'Kick ' + pend.profile.name + ' off?' : pend.kind === 'unkick' ? 'Allow ' + pend.profile.name + ' back?' : 'Remove ' + pend.profile.name + ' account?' }}
+          </h3>
+          <p class="mt-2 text-sm text-slate-300">
+            Account identifiers: <code class="rounded bg-slate-800 px-1 font-mono text-xs text-slate-200">{{ identifiersFor(pend.profile.profileId) }}</code>
+          </p>
+          @if (pend.kind === 'kick') {
+            <p class="mt-2 text-sm text-slate-300">AdGuard will block this device's DNS/internet on Family Pi Guard immediately. The device stays associated to the Wi-Fi, but its apps stop working until you tap <span class="font-semibold">Allow back</span>.</p>
+          } @else if (pend.kind === 'unkick') {
+            <p class="mt-2 text-sm text-slate-300">AdGuard will unblock this device and restore its DNS/internet on Family Pi Guard right away. If a time limit blocked them, this grants the extension below.</p>
+            <label class="mt-3 block text-sm font-semibold text-slate-200">
+              Extend by (minutes)
+              <input type="number" min="1" max="1440" [value]="modalExtend()" (input)="modalExtend.set($any($event.target).value)"
+                class="mt-1 w-32 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-normal text-slate-100 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20">
+            </label>
+          } @else {
+            <p class="mt-2 text-sm text-slate-300">This removes the account from the portal; their sessions will show as “Other device” from now on. The AdGuard client itself is not deleted — and if the device is currently blocked, it stays blocked (allow it back first if you want it online).</p>
+          }
+          @if (formError()) {
+            <p class="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ formError() }}</p>
+          }
+          <div class="mt-5 flex justify-end gap-2">
+            <button (click)="closeModal()" [disabled]="actionBusy() === pend.profile.profileId"
+              class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50">Cancel</button>
+            <button (click)="confirmAction()" [disabled]="actionBusy() === pend.profile.profileId"
+              class="rounded-lg px-4 py-2 text-sm font-bold text-white shadow transition disabled:opacity-50"
+              [ngClass]="{'bg-rose-600 hover:bg-rose-500': pend.kind === 'kick', 'bg-emerald-600 hover:bg-emerald-500': pend.kind === 'unkick', 'bg-slate-700 hover:bg-slate-600': pend.kind === 'remove'}">
+              {{ actionBusy() === pend.profile.profileId ? 'Working…' : pend.kind === 'kick' ? 'Yes, kick off' : pend.kind === 'unkick' ? 'Yes, allow back' : 'Yes, remove account' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

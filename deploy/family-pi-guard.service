@@ -1,0 +1,23 @@
+[Unit]
+Description=Family Pi Guard (Rust backend + Angular dashboard) - replaces Python admin on 8088
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# __APP_USER__ is replaced by deploy.sh with your SSH user. Change manually if installing by hand.
+User=__APP_USER__
+WorkingDirectory=/opt/family-pi-guard
+ExecStart=/opt/family-pi-guard/family-pi-guard
+EnvironmentFile=/opt/family-pi-guard/.env
+Restart=on-failure
+RestartSec=3
+# Hardening (safe defaults for a LAN home appliance):
+# NOTE: NoNewPrivileges must NOT be set — it silently breaks `sudo -n nft ...`
+# inside the service (sudo cannot gain privileges), which disables the
+# MAC blocking layer entirely. Other protections remain.
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+# Force LF everywhere: this repo deploys shell/Python files to a Linux Pi;
+# CRLF line endings break bash scripts after a Windows checkout.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary
+bin/family-pi-guard-linux-arm64 binary

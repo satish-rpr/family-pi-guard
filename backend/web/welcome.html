@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connected — Family Pi Guard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #0b1026 0%, #1b2749 60%, #24365e 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    color: #e8eefc; text-align: center; padding: 24px;
+  }
+  .card { max-width: 520px; }
+  h1 { font-size: 32px; margin: 16px 0 8px; }
+  .sub { font-size: 16px; color: #aebfe3; line-height: 1.55; }
+  .device { font-size: 13px; color: #7e92bd; margin-top: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .btn {
+    display: none; margin-top: 22px; padding: 12px 26px; border-radius: 10px;
+    background: #2fbf71; color: #06281a; font-size: 16px; font-weight: 700;
+    text-decoration: none;
+  }
+  .btn:hover { background: #3ad582; }
+  .icon-wrap { display: flex; justify-content: center; }
+  .spinner {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 6px solid rgba(47,191,113,.25); border-top-color: #2fbf71;
+    animation: rot 0.9s linear infinite;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .ok-circle {
+    width: 62px; height: 62px; border-radius: 50%; background: #2fbf71;
+    display: none; align-items: center; justify-content: center;
+    font-size: 34px; color: #06281a; font-weight: 900;
+  }
+  .bad-circle {
+    width: 62px; height: 62px; border-radius: 50%; background: #f2a541;
+    display: none; align-items: center; justify-content: center;
+    font-size: 34px; color: #3a2403; font-weight: 900;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-wrap">
+      <div id="spinner" class="spinner"></div>
+      <div id="okIcon" class="ok-circle">&#10003;</div>
+      <div id="badIcon" class="bad-circle">!</div>
+    </div>
+    <h1 id="statusTitle">Checking your connection&hellip;</h1>
+    <p class="sub" id="statusDetail">Signing you in and testing internet access&hellip;</p>
+    <p class="device">Device IP: __CLIENT_IP__</p>
+    <a id="continueBtn" class="btn" href="#">Continue &#8594;</a>
+  </div>
+<script>
+(function () {
+  var title = document.getElementById('statusTitle');
+  var detail = document.getElementById('statusDetail');
+  var spinner = document.getElementById('spinner');
+  var okIcon = document.getElementById('okIcon');
+  var badIcon = document.getElementById('badIcon');
+  var cont = document.getElementById('continueBtn');
+
+  try {
+    var from = new URLSearchParams(location.search).get('from');
+    if (from && /^https?:\/\//i.test(from)) {
+      cont.href = from;
+      cont.style.display = 'inline-block';
+    }
+  } catch (e) {}
+
+  function setOnline() {
+    spinner.style.display = 'none';
+    okIcon.style.display = 'flex';
+    title.textContent = "You're connected!";
+    detail.textContent = 'Internet access works. Happy browsing!';
+  }
+  function setBlocked() {
+    spinner.style.display = 'none';
+    badIcon.style.display = 'flex';
+    title.textContent = 'Signed in, but internet is still blocked';
+    detail.textContent = 'Your login was accepted, but a time limit or quiet hours are currently blocking this device. Ask a parent to extend your time in Family Pi Guard.';
+  }
+  function fetchTimeout(url, opts) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, 6000);
+    var o = Object.assign({}, opts || {}, { signal: ctl.signal, cache: 'no-store' });
+    return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  async function check() {
+    // Primary: HTTPS reachability (a block-page redirect cannot fake this,
+    // and the guard drops 443 for blocked devices).
+    try {
+      await fetchTimeout('https://www.google.com/generate_204?' + Date.now(), { mode: 'no-cors' });
+      setOnline();
+      return;
+    } catch (e) {}
+    // Fallback: Microsoft connectivity test body.
+    try {
+      var r = await fetchTimeout('http://www.msftconnecttest.com/connectivitycheck100.txt?' + Date.now(), {});
+      var t = await r.text();
+      if (t.indexOf('Microsoft Connect Test') >= 0) { setOnline(); return; }
+    } catch (e) {}
+    setBlocked();
+  }
+  check();
+})();
+</script>
+</body>
+</html>

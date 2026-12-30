@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$gatewayname Hotspot Gateway.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3a5f 0%, #2a6ea5 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    padding: 36px 32px 28px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .shield { margin-bottom: 10px; }
+  h1 { font-size: 28px; color: #1e3a5f; margin-bottom: 6px; }
+  .subtitle { color: #5b6b7c; font-size: 14px; margin-bottom: 22px; }
+  .error {
+    background: #fdecea; color: #b3261e; border: 1px solid #f5c6c2;
+    border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 18px;
+  }
+  .error:empty { display: none; }
+  label { display: block; text-align: left; font-size: 13px; font-weight: 600; color: #37474f; margin: 14px 0 6px; }
+  input[type="text"], input[type="password"] {
+    width: 100%; padding: 12px 14px; font-size: 16px;
+    border: 1.5px solid #b0bec5; border-radius: 8px; outline: none;
+  }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: #2a6ea5; }
+  button {
+    width: 100%; margin-top: 22px; padding: 13px;
+    background: linear-gradient(135deg, #2a6ea5 0%, #1e5a8a 100%);
+    color: #fff; border: none; border-radius: 8px;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  .hint { margin-top: 18px; font-size: 12px; color: #90a4ae; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="shield">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2 L4 5 V11 C4 16.5 7.4 20.4 12 22 C16.6 20.4 20 16.5 20 11 V5 Z" fill="#2a6ea5"/>
+      <path d="M8.5 12.2 L11 14.7 L15.5 9.3" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h1>$gatewayname</h1>
+  <p class="subtitle">Enter your Family Pi Guard login to get Internet access.<br>Logins allowed 08:00–21:00.</p>
+  <div class="error">$error_msg</div>
+  <form method="GET" action="$authaction">
+    <input type="hidden" name="tok" value="$tok">
+    <input type="hidden" name="redir" value="http://192.168.50.1:8089/welcome?from=$redir">
+    <label for="username">Login ID</label>
+    <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password">
+    <button type="submit">Login</button>
+  </form>
+  <p class="hint">Ask a parent if you don't have a login.</p>
+</div>
+</body>
+</html>
