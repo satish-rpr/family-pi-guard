@@ -16,24 +16,22 @@
       "color": "#ec4899",
       "id": "niharika",
       "identifiers": [
-        "192.168.0.11",
         "192.168.50.11",
         "Nini2024",
         "niharika"
       ],
       "name": "Niharika",
-      "note": "SpyKids SSID device. Both subnets included: 192.168.0.11 as reported, 192.168.50.11 from the AdGuard persistent client named 'niharika'. Exact IP match wins."
+      "note": "SpyKids SSID device (192.168.50.11). Exact IP match wins."
     },
     {
       "color": "#3b82f6",
       "id": "nitin",
       "identifiers": [
-        "192.168.0.22",
         "192.168.50.22",
         "nitin"
       ],
       "name": "Nitin",
-      "note": "Shared laptop SatNa2009 while on SpyKids. Both subnets included: 192.168.0.22 as reported, 192.168.50.22 from the AdGuard persistent client named 'nitin'. Exact IP match wins over hostname. If parent sessions on the other SSID ever show up here, move that SSID's IP to 'shared-laptop' instead."
+      "note": "Shared laptop SatNa2009 while on SpyKids (192.168.50.22). Exact IP match wins over hostname."
     },
     {
       "color": "#64748b",
