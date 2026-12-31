@@ -41,7 +41,7 @@ cd ../backend && cargo build --release       # → target/release/family-pi-guar
 the Pi. Build natively on the Pi (what `deploy.sh` does), or cross‑compile
 for `aarch64-unknown-linux-gnu`. A prebuilt Pi binary is committed at
 `bin/family-pi-guard-linux-arm64` for convenience:
-SHA256 `71F71E3F7A41A3118E1049B849547ED8DE597255B8EBF0017BCDC5F0D2F17A86`
+SHA256 `16C6DD25447E76E5961B00915D9AD6CEC2F404B57544DDC2EDF9260C5C5823F4`
 (rebuild from source preferred; verify with `sha256sum`).
 
 ## Deploy Family Pi Guard to the Pi (`deploy/deploy.sh`)
