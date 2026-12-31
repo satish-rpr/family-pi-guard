@@ -71,20 +71,29 @@
   } catch (e) {}
 
   function setOnline() {
+    settled = true;
     spinner.style.display = 'none';
     okIcon.style.display = 'flex';
     title.textContent = "You're connected!";
     detail.textContent = 'Internet access works. Happy browsing!';
   }
   function setBlocked() {
+    settled = true;
     spinner.style.display = 'none';
     badIcon.style.display = 'flex';
     title.textContent = 'Signed in, but internet is still blocked';
     detail.textContent = 'Your login was accepted, but a time limit or quiet hours are currently blocking this device. Ask a parent to extend your time in Family Pi Guard.';
   }
+  var settled = false;
+  setTimeout(function () {
+    if (!settled) {
+      detail.textContent = 'Still checking… first sign-in can take a few seconds. If this does not finish, ask a parent for help.';
+    }
+  }, 5000);
+
   function fetchTimeout(url, opts) {
     var ctl = new AbortController();
-    var t = setTimeout(function () { ctl.abort(); }, 6000);
+    var t = setTimeout(function () { ctl.abort(); }, 4000);
     var o = Object.assign({}, opts || {}, { signal: ctl.signal, cache: 'no-store' });
     return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
   }

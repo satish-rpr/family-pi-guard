@@ -48,7 +48,15 @@
     font-size: 16px; font-weight: 600; cursor: pointer;
   }
   button:active { opacity: 0.85; }
-  .hint { margin-top: 18px; font-size: 12px; color: #90a4ae; }
+  button:disabled { opacity: 0.75; cursor: wait; }
+  .spinner {
+    display: none; width: 17px; height: 17px; border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff;
+    animation: rot .8s linear infinite; vertical-align: -3px; margin-right: 9px;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .status { display: none; margin-top: 16px; font-size: 13px; color: #2a6ea5; line-height: 1.5; }
+  .hint { margin-top: 18px; font-size: 12px; color: #90a4ae; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -69,9 +77,22 @@
     <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none">
     <label for="password">Password</label>
     <input type="password" id="password" name="password" autocomplete="current-password">
-    <button type="submit">Login</button>
+    <button type="submit" id="loginBtn"><span id="btnSpinner" class="spinner"></span><span id="btnText">Login</span></button>
   </form>
-  <p class="hint">Ask a parent if you don't have a login.</p>
+  <div id="status" class="status"></div>
+  <p class="hint">Ask a parent if you don't have a login.<br>If this login page took long to appear, type <b>http://neverssl.com</b> in the address bar next time — secure (https) sites cannot show the login page.</p>
 </div>
+<script>
+document.querySelector('form').addEventListener('submit', function () {
+  var btn = document.getElementById('loginBtn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  document.getElementById('btnSpinner').style.display = 'inline-block';
+  document.getElementById('btnText').textContent = 'Signing in…';
+  var s = document.getElementById('status');
+  s.textContent = 'Please wait — checking your login. You will be redirected to the welcome page in a few seconds.';
+  s.style.display = 'block';
+});
+</script>
 </body>
 </html>
