@@ -14,13 +14,17 @@ if healthy; then
   exit 0
 fi
 
+LOG=/var/log/fpg-ap-hang.log
 logger -t fpg-ap-watchdog "wlan0 unhealthy; restarting kids-net + hostapd"
+echo "$(date -Is) unhealthy -> restarting kids-net + hostapd" >> $LOG
 systemctl restart kids-net
 systemctl restart hostapd
 sleep 3
 
 if healthy; then
   logger -t fpg-ap-watchdog "AP recovered"
+  echo "$(date -Is) AP recovered" >> $LOG
 else
   logger -t fpg-ap-watchdog "AP recovery FAILED"
+  echo "$(date -Is) AP recovery FAILED" >> $LOG
 fi
