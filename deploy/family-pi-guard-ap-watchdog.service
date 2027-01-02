@@ -1,0 +1,7 @@
+[Unit]
+Description=Family Pi Guard AP watchdog (firmware hang recovery)
+After=network.target hostapd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/family-pi-guard-ap-watchdog.sh
