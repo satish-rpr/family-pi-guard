@@ -67,6 +67,7 @@ Family Pi Guard service is up (`curl :8088/api/health` needs no login).
 | Guard stops working after nodogsplash restart | Its iptables init recreates ip‑filter chains (8089 accept lost) | Backend re‑ensures within one tick (30s); verify `sudo nft list chain ip filter INPUT` contains dport 8089 |
 | sudo/nft silently does nothing in backend | `NoNewPrivileges=true` in the unit (breaks sudo) or missing NOPASSWD entry | `sudo -l` for the service user; remove `NoNewPrivileges` from the unit |
 | Stats sheet slow on 90d | Large window × household volume | Parallel paging + 5m cache help; watch the *truncated* note — narrow the range or raise `QUERYLOG_STATS_MAX` |
+| SpyKids SSID not visible at all | Broadcom firmware hang: `wlan0` DOWN/no IP while hostapd still shows active (kernel: `brcmf... bus is down`) | Auto-healed by `family-pi-guard-ap-watchdog.timer` (checks every 60s, restarts kids-net + hostapd); manual: `sudo systemctl restart kids-net hostapd` |
 
 ## Logs cheat‑sheet (Pi)
 
